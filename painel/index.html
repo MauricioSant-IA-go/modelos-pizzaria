@@ -2,17 +2,18 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Painel de pedidos</title><meta name="robots" content="noindex"><meta name="theme-color" content="#17252e">
+<title>Sistema da pizzaria</title><meta name="robots" content="noindex"><meta name="theme-color" content="#17252e">
 <link rel="icon" href="../comum/fotos/margherita-p.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
 <link rel="stylesheet" href="painel.css">
 </head>
 <body>
-<header><div><b id="casa"></b><span id="relogio"></span></div><nav aria-label="Telas do painel"><button type="button" data-tela="gestao">Gestão</button><button type="button" data-tela="cozinha">Cozinha</button><button type="button" data-tela="entregas">Entregas</button></nav></header>
-<p class="demo">Demonstração: mostra só os pedidos feitos neste navegador. No site da pizzaria, cada pessoa da equipe entra com a própria senha.</p>
+<header><div><b id="casa"></b><span id="relogio"></span></div><nav aria-label="Áreas do sistema"></nav></header>
+<div class="demo"><p>Demonstração com pedidos, mesas e notas fictícios.</p><div><button type="button" id="simula">Simular pedido novo</button><button type="button" id="reinicia">Reiniciar exemplos</button><button type="button" id="esvazia">Começar vazio</button></div></div>
 <main id="tela"></main>
+<dialog id="janela"></dialog>
 <section id="etiqueta" aria-hidden="true"></section>
 <div id="novo" role="status"></div>
-<script src="../comum/loja.js"></script><script src="painel.js"></script>
+<script src="../comum/cardapio.js"></script><script src="../comum/loja.js"></script><script src="ficha.js"></script><script src="exemplos.js"></script><script src="painel.js"></script>
 </body>
 </html>

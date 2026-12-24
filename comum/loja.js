@@ -7,7 +7,7 @@
     ORDEM, chave: "",
     abre(nome) { Loja.chave = "loja:" + nome; return Loja; },
     ler() { try { return JSON.parse(localStorage.getItem(Loja.chave)) || []; } catch { return []; } },
-    gravar(l) { try { localStorage.setItem(Loja.chave, JSON.stringify(l.slice(-80))); } catch { /* sem armazenamento */ } dispatchEvent(new Event("loja")); },
+    gravar(l) { try { localStorage.setItem(Loja.chave, JSON.stringify(l.slice(-120))); } catch { /* sem armazenamento */ } dispatchEvent(new Event("loja")); },
     achar: (num) => Loja.ler().find((o) => o.num === num),
     novo(o) {
       const l = Loja.ler(), agora = Date.now(), status = o.online ? "pagar" : "pago";
@@ -15,27 +15,32 @@
       Loja.gravar([...l, p]); return p;
     },
     mudar(num, status) {
-      const l = Loja.ler(), o = l.find((x) => x.num === num); if (!o || o.status === status) return;
-      o.status = status; o.hist[status] = Date.now(); Loja.gravar(l);
+      Loja.editar(num, (o) => { if (o.status === status) return; o.status = status; o.hist[status] = Date.now(); if (status === "entregue" && !o.mesa) o.recebido = o.recebido || Date.now(); });
     },
-    etapas: (o) => ["Pedido recebido", o.online ? "Pagamento confirmado" : o.retirada ? "Pagamento no balcão" : "Pagamento na entrega", "Pedido aceito, em preparo", o.retirada ? "Pronto para retirar" : "Saiu para entrega", o.retirada ? "Retirado" : "Entregue"],
-    nomeStatus: (o) => ({ pagar: "Aguardando pagamento", pago: o.online ? "Pagamento confirmado" : "Pedido recebido", preparo: "Em preparo", saiu: o.retirada ? "Pronto para retirar" : "Saiu para entrega", entregue: o.retirada ? "Retirado" : "Entregue", cancelado: "Cancelado" })[o.status],
+    editar(num, fn) { const l = Loja.ler(), o = l.find((x) => x.num === num); if (o) { fn(o); Loja.gravar(l); } return o; },
+    // dados internos da casa (mesas, reservas, estoque, notas): só o painel usa; o site só acrescenta reservas
+    casa(fn) { const k = Loja.chave + ":casa"; let c; try { c = JSON.parse(localStorage.getItem(k)) || {}; } catch { c = {}; } if (fn) { fn(c); try { localStorage.setItem(k, JSON.stringify(c)); } catch { /* sem armazenamento */ } dispatchEvent(new Event("loja")); } return c; },
+    // preparo: uma marca de forno e outra de pronta para cada linha de pizza
+    pizzas: (o) => o.itens.map((i, k) => ({ i, k, c: o.carrinho?.[k], p: o.prep?.[k] || {} })).filter((x) => x.i.grupo !== "Bebidas"),
+    pronto: (o) => Loja.pizzas(o).every((x) => x.p.pronta), noForno: (o) => Loja.pizzas(o).some((x) => x.p.forno),
+    etapas: (o) => ["Pedido recebido", o.online ? "Pagamento confirmado" : o.retirada ? "Pagamento no balcão" : "Pagamento na entrega", o.status !== "preparo" ? "Pedido aceito, em preparo" : Loja.pronto(o) ? "Pizza pronta" : Loja.noForno(o) ? "No forno a lenha" : "Pedido aceito, em preparo", o.retirada ? "Pronto para retirar" : "Saiu para entrega", o.retirada ? "Retirado" : "Entregue"],
+    nomeStatus: (o) => ({ pagar: "Aguardando pagamento", pago: o.online ? "Pagamento confirmado" : "Pedido recebido", preparo: "Em preparo", saiu: o.retirada ? "Pronto para retirar" : "Saiu para entrega", entregue: o.mesa ? `Na mesa ${o.mesa}` : o.retirada ? "Retirado" : "Entregue", cancelado: "Cancelado" })[o.status],
     aberto: (o) => !["entregue", "cancelado"].includes(o.status),
     hora: (t) => new Date(t).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
     previsao(o) { const m = (o.tempo || "").match(/\d+/g); return m ? `entre ${Loja.hora(o.criado + m[0] * 6e4)} e ${Loja.hora(o.criado + (m[1] || m[0]) * 6e4)}` : ""; },
     // selos de teste, só para mostrar a cartela cheia na demonstração
     brinde(n) { try { if (n) localStorage.setItem(Loja.chave + ":brinde", Loja.brinde() + n); return +localStorage.getItem(Loja.chave + ":brinde") || 0; } catch { return 0; } },
     // um selo por pizza entregue, menos os selos já trocados
-    selos: () => Loja.ler().reduce((s, o) => s + (o.exemplo || o.status === "cancelado" ? 0 : (o.status === "entregue" ? o.pizzas : 0) - (o.selosUsados || 0)), Loja.brinde())
+    selos: () => Loja.ler().reduce((s, o) => s + (o.exemplo || o.interno || o.status === "cancelado" ? 0 : (o.status === "entregue" ? o.pizzas : 0) - (o.selosUsados || 0)), Loja.brinde())
   };
-  addEventListener("storage", (e) => { if (e.key === Loja.chave) dispatchEvent(new Event("loja")); });
+  addEventListener("storage", (e) => { if (e.key === Loja.chave || e.key === Loja.chave + ":casa") dispatchEvent(new Event("loja")); });
   window.Loja = Loja;
 
   // ---------- telas do cliente ----------
   Loja.telas = ({ cfg, el, fmt, janela, fechar, avisar, enviar, repetir }) => {
     const dAcomp = janela("j-acomp", "Acompanhar pedido"), dPagar = janela("j-pagar", "Pagamento"), dConta = janela("j-conta", "Meus pedidos");
     let atual = 0; const vistos = {};
-    const meus = () => Loja.ler().filter((o) => !o.exemplo);
+    const meus = () => Loja.ler().filter((o) => !o.exemplo && !o.interno);
     const painel = () => el("a", { classe: "botao vazado", target: "_blank", href: `${Loja.pasta}painel/index.html?${new URLSearchParams({ nome: cfg.nome })}` }, "Ver o painel da pizzaria");
 
     function linhaDoTempo(o) {

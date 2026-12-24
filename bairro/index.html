@@ -6,10 +6,10 @@
 <title>Pizzaria Dona Lurdes</title>
 <meta name="description" content="Monte sua pizza meio a meio e peça pelo WhatsApp.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#1f4f9c">
+<meta name="theme-color" content="#24140e">
 <link rel="icon" href="../comum/fotos/margherita-p.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Mulish:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Mulish:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="../comum/base.css"><link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -20,15 +20,15 @@
   <h1>Metade sua, metade de quem você ama</h1>
   <div class="bancada">
     <fieldset class="lado" id="ladoA"><legend>Primeira metade</legend></fieldset>
-    <div class="centro"><div class="pizza"><img id="metA" class="esq" alt=""><img id="metB" class="dir" alt=""></div></div>
+    <div class="centro"><div class="forno" aria-hidden="true"></div><div class="pizza"><img id="metA" class="esq" alt=""><img id="metB" class="dir" alt=""></div></div>
     <fieldset class="lado" id="ladoB"><legend>Segunda metade</legend></fieldset>
   </div>
   <div class="fecha-conta"><div><p id="resumo" aria-live="polite"></p><div id="tamanhos" class="tamanhos"></div></div><button class="botao" type="button" id="add"></button></div>
 </section>
-<section class="semana"><h2>Todo dia tem um motivo</h2><ol id="semana"></ol><p class="nota">A promoção do dia entra na confirmação do pedido pelo WhatsApp.</p></section>
+<section class="semana"><div class="lousa"><h2>Todo dia tem um motivo</h2><ol id="semana"></ol><p class="nota">A promoção do dia entra na confirmação do pedido pelo WhatsApp.</p></div></section>
 <div data-montador></div>
 <section class="carta" id="cardapio"><h2>Cardápio</h2><div data-cardapio></div></section>
-<section class="onde" id="entrega"><div><h2>Estamos logo ali</h2><p>Entregamos no seu bairro ou deixamos pronta para você retirar.</p><p><span data-cfg="endereco"></span>, <span data-cfg="cidade"></span></p><p><span data-cfg="diasTexto"></span>, das <span data-cfg="abre"></span> às <span data-cfg="fecha"></span></p></div><div data-entrega></div></section>
+<section class="onde" id="entrega"><div><h2>Estamos logo ali</h2><p>A lenha acende às seis. Entregamos no seu bairro ou deixamos sua pizza no balcão, na caixa quentinha.</p><p><span data-cfg="endereco"></span>, <span data-cfg="cidade"></span></p><p><span data-cfg="diasTexto"></span>, das <span data-cfg="abre"></span> às <span data-cfg="fecha"></span></p></div><div data-entrega></div></section>
 </main>
 <footer data-cfg="nome"></footer>
 <script src="config.js"></script><script src="../comum/cardapio.js"></script><script src="../comum/loja.js"></script><script src="../comum/pedido.js"></script><script src="app.js"></script>

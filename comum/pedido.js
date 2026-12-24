@@ -94,7 +94,7 @@
   function erroCupom(c) {
     const x = achaCupom(c); if (!x) return "Esse cupom não existe. Confira as letras.";
     if (x.minimo && sub() < x.minimo) return `Esse cupom vale para pedidos a partir de ${fmt(x.minimo)}.`;
-    if (x.primeira && sistema && Loja.ler().some((o) => !o.exemplo && o.status !== "cancelado")) return "Esse cupom vale só na primeira compra.";
+    if (x.primeira && sistema && Loja.ler().some((o) => !o.exemplo && !o.interno && o.status !== "cancelado")) return "Esse cupom vale só na primeira compra.";
     if (x.tipo === "entrega" && entrega !== "entrega") return "Esse cupom vale só para entrega.";
     return "";
   }
@@ -285,6 +285,7 @@
     f.elements.data.min = iso; f.elements.data.value = iso;
     f.addEventListener("submit", (e) => {
       e.preventDefault(); const d = Object.fromEntries(new FormData(f));
+      if (sistema) Loja.casa((c) => { (c.reservas = c.reservas || []).push({ id: Date.now(), nome: d.nome.trim(), pessoas: +d.pessoas || 2, dia: d.data, hora: d.hora, mesa: 0, origem: "site" }); });
       enviar([`*Reserva para ${cfg.nome}*`, "", `Nome: ${d.nome.trim()}`, `Pessoas: ${d.pessoas}`, `Dia: ${d.data.split("-").reverse().join("/")} às ${d.hora}`].join("\n"));
     });
   });

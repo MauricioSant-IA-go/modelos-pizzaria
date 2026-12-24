@@ -2,13 +2,13 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Três sites prontos para pizzaria | MKT Digital</title>
+<title>Cardápio digital, monte sua pizza e gestão para pizzaria | MKT Digital</title>
 <meta name="description" content="Veja o site com o nome da sua pizzaria."><meta name="robots" content="noindex">
 <link rel="icon" href="comum/fotos/margherita-p.webp">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
 <style>
 *{box-sizing:border-box}body{margin:0;font:400 1.1rem/1.5 "Bricolage Grotesque",system-ui,sans-serif;background:#e9edf0;color:#17252e}
-h1,h2,p{margin:0}h1{font-size:clamp(2.5rem,6.4vw,5.6rem);line-height:.96;font-weight:800;letter-spacing:-.035em;max-width:13ch;text-wrap:balance}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(2.5rem,6.4vw,5.6rem);line-height:.96;font-weight:800;letter-spacing:-.035em;max-width:13ch;text-wrap:balance}
 :focus-visible{outline:3px solid #c4260f;outline-offset:3px}
 header{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:end;padding:clamp(28px,5vw,72px) clamp(18px,4vw,64px)}
 form{display:grid;gap:14px}label{display:grid;gap:5px;font-weight:600}
@@ -16,8 +16,8 @@ input{font:inherit;min-height:50px;padding:0 14px;border:2px solid #17252e;backg
 article{padding:0 clamp(18px,4vw,64px) clamp(48px,7vw,96px)}
 .tela{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#17252e;container-type:inline-size}
 .tela iframe{border:0;width:1440px;height:810px;transform-origin:0 0;transform:scale(calc(100cqw/1440px));pointer-events:none}
-.info{display:grid;grid-template-columns:1fr auto;gap:12px 40px;align-items:start;margin-top:20px}.info h2{font-size:clamp(1.7rem,3.2vw,2.6rem);line-height:1.05;font-weight:800;letter-spacing:-.02em}.info p{max-width:56ch;margin-top:8px}
-.liga{display:flex;align-items:center;gap:12px;min-height:44px}.liga input{width:24px;min-height:24px;flex:none;accent-color:#c4260f}.extra{background:#d3dde3;padding-top:clamp(36px,5vw,64px)}.extra>p{max-width:60ch;margin-bottom:24px}
+.info{display:grid;grid-template-columns:1fr auto;gap:12px 40px;align-items:start;margin-top:20px}.info h3{font-size:clamp(1.7rem,3.2vw,2.6rem);line-height:1.05;font-weight:800;letter-spacing:-.02em}.info p{max-width:56ch;margin-top:8px}
+.grupo{font-size:clamp(2.1rem,4.6vw,3.9rem);line-height:1;font-weight:800;letter-spacing:-.03em;margin-bottom:clamp(20px,3vw,36px)}.liga{display:flex;align-items:center;gap:12px;min-height:44px}.liga input{width:24px;min-height:24px;flex:none;accent-color:#c4260f}.extra{background:#d3dde3;padding-top:clamp(36px,5vw,64px)}.extra>p{max-width:60ch;margin-bottom:24px}
 .acoes{display:flex;gap:10px;flex-wrap:wrap}.acoes a,.acoes button{font:inherit;font-weight:600;min-height:50px;padding:10px 20px;border-radius:6px;border:2px solid #17252e;background:none;color:inherit;text-decoration:none;cursor:pointer}.acoes a{background:#c4260f;border-color:#c4260f;color:#fff}
 .todos{padding:0 clamp(18px,4vw,64px) clamp(40px,6vw,80px)}.todos h2{font-size:1.5rem;line-height:1.2}.todos ul{columns:3 260px;column-gap:40px;margin:16px 0;padding:0 0 0 1.1em}.todos li{padding:5px 0;break-inside:avoid}.todos li::marker{color:#c4260f}.todos p{max-width:70ch}
 footer{padding:28px clamp(18px,4vw,64px);background:#17252e;color:#e9edf0}
@@ -31,28 +31,29 @@ footer{padding:28px clamp(18px,4vw,64px);background:#17252e;color:#e9edf0}
     <label>Nome da pizzaria<input id="nome" maxlength="40" placeholder="Ex.: Pizzaria do João"></label>
     <label>Cidade<input id="cidade" maxlength="40" placeholder="Ex.: Santos, SP"></label>
     <label>WhatsApp com DDD, se quiser testar o pedido<input id="zap" inputmode="tel" maxlength="20" placeholder="Ex.: 13 99999 8888"></label>
-    <label class="liga"><input id="montador" type="checkbox"> Incluir a área “Monte sua pizza” nos três sites</label>
+    <label class="liga"><input id="montador" type="checkbox"> Incluir a área “Monte sua pizza” nos três cardápios</label>
   </form>
 </header>
-<section class="todos"><h2>Todos os sites já vêm com</h2><ul><li>Entrega por bairro, com taxa e prazo</li><li>Pizza meio a meio</li><li>Cupom de desconto</li><li>Cartela de selos para quem volta</li><li>Pagamento pelo site ou na entrega</li><li>Acompanhamento do pedido, da cozinha à porta</li></ul><p>Pagamento, selos, acompanhamento e painel funcionam aqui como demonstração. No site da pizzaria, eles são ligados à conta de pagamento e ao servidor dela.</p></section>
+<section class="todos"><h2>Os três cardápios digitais já vêm com</h2><ul><li>Entrega por bairro, com taxa e prazo</li><li>Pizza meio a meio</li><li>Cupom de desconto</li><li>Cartela de selos para quem volta</li><li>Pagamento pelo site ou na entrega</li><li>Acompanhamento do pedido, do forno à porta</li></ul><p>Pagamento, selos, acompanhamento e sistema de gestão funcionam aqui como demonstração. No site da pizzaria, eles são ligados à conta de pagamento e ao servidor dela.</p></section>
 <main id="lista"></main>
 <footer>MKT Digital. Pizzarias, preços e endereços destes modelos são fictícios.</footer>
 <script>
 const MODELOS = [
   ["roda", "Mesa giratória", "Os sabores ficam em uma mesa de madeira que gira enquanto a pessoa rola a página, com os ingredientes flutuando em volta. Para casa com salão, forno a lenha e reserva de mesa."],
   ["sabor", "Uma cor para cada sabor", "A pizza rola pela tela e o site inteiro muda de cor. Para marca jovem que vive do delivery e do Instagram."],
-  ["bairro", "Meio a meio", "O cliente junta as duas metades, vê o preço e pede. Para pizzaria de bairro que quer receber pedido organizado no WhatsApp."],
-  ["montador", "Opcional: monte sua pizza", "O cliente escolhe a massa, espalha os ingredientes, inteira ou meio a meio, e vê o preço mudar na hora. Recebe sugestões que combinam, avisos de alérgenos e pode salvar a receita favorita. Serve sozinho, com link próprio, ou dentro de qualquer um dos três sites."],
-  ["painel", "Painel da pizzaria", "Os pedidos chegam separados em gestão, cozinha e entregas. A pizzaria muda a situação e o cliente acompanha pelo site. Para testar, abra um dos sites e o painel lado a lado, no mesmo navegador, e faça um pedido."]
+  ["bairro", "Forno de casa, meio a meio", "Tijolo, forno a lenha aceso, lousa com a promoção do dia e toalha xadrez. O cliente junta as duas metades, vê o preço e pede. Para pizzaria de família."],
+  ["montador", "O cliente é o pizzaiolo", "O cliente escolhe a massa, espalha os ingredientes, inteira ou meio a meio, e vê o preço mudar na hora. Recebe sugestões que combinam, avisos de alérgenos e pode salvar a receita favorita. Serve sozinho, com link próprio, ou dentro de qualquer um dos três cardápios."],
+  ["painel", "Do pedido à nota, cada um na sua tela", "O Caixa cuida dos pedidos, dos pagamentos, das mesas e das reservas. O Pizzaiolo vê os ingredientes de cada pizza. O entregador vê endereço e troco. O dono controla estoque, notas e contas. Já abre com exemplos fictícios. Para testar, abra um cardápio e o sistema lado a lado, no mesmo navegador, e faça um pedido."]
 ];
+const GRUPOS = { roda: "Três cardápios digitais", montador: "Monte sua pizza", painel: "Sistema de gestão" };
 const $ = (id) => document.getElementById(id);
 const lista = $("lista"), itens = MODELOS.map(([pasta, titulo, texto]) => {
   const a = document.createElement("article");
-  a.innerHTML = '<a class="tela" target="_blank"><iframe tabindex="-1" loading="lazy" aria-hidden="true"></iframe></a><div class="info"><div><h2></h2><p></p></div><div class="acoes"><a target="_blank">Abrir o site</a><button type="button">Copiar link</button></div></div>';
-  if (pasta === "painel") a.querySelector(".acoes a").textContent = "Abrir o painel"; a.querySelector("h2").textContent = titulo; a.querySelector("p").textContent = texto; a.querySelector(".tela").setAttribute("aria-label", "Abrir o modelo " + titulo);
+  a.innerHTML = '<a class="tela" target="_blank"><iframe tabindex="-1" loading="lazy" aria-hidden="true"></iframe></a><div class="info"><div><h3></h3><p></p></div><div class="acoes"><a target="_blank">Abrir o site</a><button type="button">Copiar link</button></div></div>';
+  if (pasta === "painel") { a.querySelector(".acoes a").textContent = "Abrir o sistema"; a.querySelector("iframe").loading = "eager"; } a.querySelector("h3").textContent = titulo; a.querySelector("p").textContent = texto; a.querySelector(".tela").setAttribute("aria-label", "Abrir o modelo " + titulo);
   const item = { pasta, quadro: a.querySelector("iframe"), links: a.querySelectorAll("a"), url: "" }, b = a.querySelector("button");
   b.onclick = async () => { try { await navigator.clipboard.writeText(item.url); b.textContent = "Link copiado"; } catch { prompt("Copie o link:", item.url); } setTimeout(() => { b.textContent = "Copiar link"; }, 2000); };
-  if (pasta === "montador" || pasta === "painel") a.className = "extra"; lista.append(a); return item;
+  if (pasta === "montador" || pasta === "painel") a.className = "extra"; if (GRUPOS[pasta]) { const g = document.createElement("h2"); g.className = "grupo"; g.textContent = GRUPOS[pasta]; a.prepend(g); } lista.append(a); return item;
 });
 function monta(quadros) {
   const q = new URLSearchParams();
