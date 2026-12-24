@@ -14,7 +14,7 @@
 </head>
 <body>
 <a class="pula" href="#cardapio">Ir para o cardápio</a>
-<header class="topo"><a class="marca" href="#inicio" data-cfg="nome">Pizzaria Dona Lurdes</a><p><b data-status></b><span>Entrega em <span data-cfg="tempo"></span></span></p><a href="#cardapio">Cardápio</a><button type="button" class="ver-pedido" data-abrir-pedido>Pedido (<span data-qtd>0</span>)</button></header>
+<header class="topo"><a class="marca" href="#inicio" data-cfg="nome">Pizzaria Dona Lurdes</a><p><b data-status></b><span>Entrega em <span data-cfg="tempo"></span></span></p><a href="#cardapio">Cardápio</a><a href="#entrega">Entrega</a><button type="button" class="ver-pedido" data-abrir-pedido>Pedido (<span data-qtd>0</span>)</button></header>
 <main>
 <section class="montar" id="inicio">
   <h1>Metade sua, metade de quem você ama</h1>
@@ -26,8 +26,9 @@
   <div class="fecha-conta"><div><p id="resumo" aria-live="polite"></p><div id="tamanhos" class="tamanhos"></div></div><button class="botao" type="button" id="add"></button></div>
 </section>
 <section class="semana"><h2>Todo dia tem um motivo</h2><ol id="semana"></ol><p class="nota">A promoção do dia entra na confirmação do pedido pelo WhatsApp.</p></section>
+<div data-montador></div>
 <section class="carta" id="cardapio"><h2>Cardápio</h2><div data-cardapio></div></section>
-<section class="onde"><h2>Estamos logo ali</h2><p><span data-cfg="endereco"></span>, <span data-cfg="cidade"></span></p><p><span data-cfg="diasTexto"></span>, das <span data-cfg="abre"></span> às <span data-cfg="fecha"></span></p></section>
+<section class="onde" id="entrega"><div><h2>Estamos logo ali</h2><p>Entregamos no seu bairro ou deixamos pronta para você retirar.</p><p><span data-cfg="endereco"></span>, <span data-cfg="cidade"></span></p><p><span data-cfg="diasTexto"></span>, das <span data-cfg="abre"></span> às <span data-cfg="fecha"></span></p></div><div data-entrega></div></section>
 </main>
 <footer data-cfg="nome"></footer>
 <script src="config.js"></script><script src="../comum/cardapio.js"></script><script src="../comum/pedido.js"></script><script src="app.js"></script>

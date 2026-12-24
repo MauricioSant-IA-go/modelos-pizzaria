@@ -17,6 +17,7 @@ article{padding:0 clamp(18px,4vw,64px) clamp(48px,7vw,96px)}
 .tela{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#17252e;container-type:inline-size}
 .tela iframe{border:0;width:1440px;height:810px;transform-origin:0 0;transform:scale(calc(100cqw/1440px));pointer-events:none}
 .info{display:grid;grid-template-columns:1fr auto;gap:12px 40px;align-items:start;margin-top:20px}.info h2{font-size:clamp(1.7rem,3.2vw,2.6rem);line-height:1.05;font-weight:800;letter-spacing:-.02em}.info p{max-width:56ch;margin-top:8px}
+.liga{display:flex;align-items:center;gap:12px;min-height:44px}.liga input{width:24px;min-height:24px;flex:none;accent-color:#c4260f}.extra{background:#d3dde3;padding-top:clamp(36px,5vw,64px)}.extra>p{max-width:60ch;margin-bottom:24px}
 .acoes{display:flex;gap:10px;flex-wrap:wrap}.acoes a,.acoes button{font:inherit;font-weight:600;min-height:50px;padding:10px 20px;border-radius:6px;border:2px solid #17252e;background:none;color:inherit;text-decoration:none;cursor:pointer}.acoes a{background:#c4260f;border-color:#c4260f;color:#fff}
 footer{padding:28px clamp(18px,4vw,64px);background:#17252e;color:#e9edf0}
 @media(max-width:820px){header,.info{grid-template-columns:1fr}.tela{aspect-ratio:9/15}.tela iframe{width:390px;height:650px;transform:scale(calc(100cqw/390px))}}
@@ -29,6 +30,7 @@ footer{padding:28px clamp(18px,4vw,64px);background:#17252e;color:#e9edf0}
     <label>Nome da pizzaria<input id="nome" maxlength="40" placeholder="Ex.: Pizzaria do João"></label>
     <label>Cidade<input id="cidade" maxlength="40" placeholder="Ex.: Santos, SP"></label>
     <label>WhatsApp com DDD, se quiser testar o pedido<input id="zap" inputmode="tel" maxlength="20" placeholder="Ex.: 13 99999 8888"></label>
+    <label class="liga"><input id="montador" type="checkbox"> Incluir a área “Monte sua pizza” nos três sites</label>
   </form>
 </header>
 <main id="lista"></main>
@@ -37,7 +39,8 @@ footer{padding:28px clamp(18px,4vw,64px);background:#17252e;color:#e9edf0}
 const MODELOS = [
   ["roda", "Mesa giratória", "Os sabores ficam em uma mesa de madeira que gira enquanto a pessoa rola a página, com os ingredientes flutuando em volta. Para casa com salão, forno a lenha e reserva de mesa."],
   ["sabor", "Uma cor para cada sabor", "A pizza rola pela tela e o site inteiro muda de cor. Para marca jovem que vive do delivery e do Instagram."],
-  ["bairro", "Meio a meio", "O cliente junta as duas metades, vê o preço e pede. Para pizzaria de bairro que quer receber pedido organizado no WhatsApp."]
+  ["bairro", "Meio a meio", "O cliente junta as duas metades, vê o preço e pede. Para pizzaria de bairro que quer receber pedido organizado no WhatsApp."],
+  ["montador", "Opcional: monte sua pizza", "O cliente espalha os ingredientes na massa, inteira ou meio a meio, vê o preço mudar e assa no final. Serve sozinho, com link próprio, ou dentro de qualquer um dos três sites."]
 ];
 const $ = (id) => document.getElementById(id);
 const lista = $("lista"), itens = MODELOS.map(([pasta, titulo, texto]) => {
@@ -46,13 +49,14 @@ const lista = $("lista"), itens = MODELOS.map(([pasta, titulo, texto]) => {
   a.querySelector("h2").textContent = titulo; a.querySelector("p").textContent = texto; a.querySelector(".tela").setAttribute("aria-label", "Abrir o modelo " + titulo);
   const item = { pasta, quadro: a.querySelector("iframe"), links: a.querySelectorAll("a"), url: "" }, b = a.querySelector("button");
   b.onclick = async () => { try { await navigator.clipboard.writeText(item.url); b.textContent = "Link copiado"; } catch { prompt("Copie o link:", item.url); } setTimeout(() => { b.textContent = "Copiar link"; }, 2000); };
-  lista.append(a); return item;
+  if (pasta === "montador") a.className = "extra"; lista.append(a); return item;
 });
 function monta(quadros) {
   const q = new URLSearchParams();
   for (const k of ["nome", "cidade"]) if ($(k).value.trim()) q.set(k, $(k).value.trim());
   let z = $("zap").value.replace(/\D/g, ""); if (z.length === 10 || z.length === 11) z = "55" + z; if (z.length >= 12) q.set("zap", z);
-  itens.forEach((i) => { i.url = new URL(i.pasta + "/index.html" + (q.size ? "?" + q : ""), location.href).href; i.links.forEach((l) => { l.href = i.url; }); if (quadros && i.quadro.src !== i.url) i.quadro.src = i.url; });
+  const comMontador = new URLSearchParams(q); if ($("montador").checked) comMontador.set("montador", "1");
+  itens.forEach((i) => { const p = i.pasta === "montador" ? q : comMontador; i.url = new URL(i.pasta + "/index.html" + (p.size ? "?" + p : ""), location.href).href; i.links.forEach((l) => { l.href = i.url; }); if (quadros && i.quadro.src !== i.url) i.quadro.src = i.url; });
 }
 let t; $("f").oninput = () => { monta(false); clearTimeout(t); t = setTimeout(() => monta(true), 700); }; $("f").onsubmit = (e) => { e.preventDefault(); monta(true); };
 monta(true);

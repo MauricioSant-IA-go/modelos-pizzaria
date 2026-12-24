@@ -28,6 +28,8 @@
 .carta .prato .preco{color:#b3200f}
 .onde{padding:clamp(52px,7vw,96px) clamp(16px,3.5vw,48px)}.onde p{font-size:1.2rem;margin-top:12px}
 footer{background:var(--azul);color:#fff;font:400 1.6rem/1 var(--titulo);padding:30px clamp(16px,3.5vw,48px)}
+.onde{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}.onde .entregas{background:var(--ceu)}.onde .entregas p{font-size:1.05rem;margin:0}
+@media(max-width:900px){.onde{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:900px){
 .topo{gap:12px;flex-wrap:wrap;padding:10px 16px}.marca{font-size:1.2rem}.topo>a:not(.marca){display:none}.topo p{order:5;width:100%;font-size:.95rem}
 .montar{padding:24px 0 20px}.montar h1{padding:0 16px}
@@ -40,3 +42,7 @@ footer{background:var(--azul);color:#fff;font:400 1.6rem/1 var(--titulo);padding
 @media(max-width:420px){.tamanhos .opcoes label{flex:1 1 90px}.tamanhos .opcoes span{padding:8px 10px}}
 /* no computador o botão Pedido do topo já fica sempre à vista */
 @media(min-width:901px){.barra-pedido{display:none}.tem-pedido .demo{padding-bottom:14px}}
+
+/* o topo fixo não cobre o título ao usar os links do menu */
+html{scroll-padding-top:72px}
+@media(max-width:760px){html{scroll-padding-top:108px}}

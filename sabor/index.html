@@ -14,15 +14,17 @@
 </head>
 <body>
 <a class="pula" href="#cardapio">Ir para o cardápio</a>
-<header class="topo"><a class="marca" href="#inicio" data-cfg="nome">Massa Brava</a><a class="ir" href="#cardapio">Cardápio</a><button type="button" class="ver-pedido" data-abrir-pedido>Pedido (<span data-qtd>0</span>)</button></header>
+<header class="topo"><a class="marca" href="#inicio" data-cfg="nome">Massa Brava</a><a class="ir" href="#cardapio">Cardápio</a><a class="ir" href="#entrega">Entrega</a><button type="button" class="ver-pedido" data-abrir-pedido>Pedido (<span data-qtd>0</span>)</button></header>
 <main>
 <h1 class="so-leitor">Pizzas de <span data-cfg="nome"></span></h1>
 <section class="pista" id="inicio" aria-label="Sabores em destaque"><div class="palco" id="palco"><div class="chao"></div><div id="textos"></div><div id="pizzas"></div><nav class="atalhos" id="atalhos" aria-label="Escolher sabor"></nav></div></section>
 <section class="carta" id="cardapio"><h2>Todos os sabores</h2><div data-cardapio></div></section>
-<section class="entrega"><h2>Sai quente, chega quente</h2>
-<p>Entregamos em <span data-cfg="cidade"></span> em <span data-cfg="tempo"></span>.</p>
+<section class="dupla" id="meio"><h2>Não decidiu? Leva os dois</h2><div data-meio></div></section>
+<div data-montador></div>
+<section class="entrega" id="entrega"><div><h2>Sai quente, chega quente</h2>
+<p>Entregamos em <span data-cfg="cidade"></span>. Escolha o bairro e veja a taxa e o prazo.</p>
 <p><span data-cfg="diasTexto"></span>, das <span data-cfg="abre"></span> às <span data-cfg="fecha"></span>. <b data-status></b></p>
-<p>Para retirar: <span data-cfg="endereco"></span></p></section>
+<p>Para retirar: <span data-cfg="endereco"></span></p></div><div data-entrega></div></section>
 </main>
 <footer data-cfg="nome"></footer>
 <script src="config.js"></script><script src="../comum/cardapio.js"></script><script src="../comum/pedido.js"></script><script src="app.js"></script>

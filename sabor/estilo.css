@@ -27,6 +27,9 @@ html{scroll-snap-type:y proximity}
 .grupo li{display:grid}.prato img{width:74%;margin:0 auto 6px}.prato .txt b{font:400 1.5rem/1 var(--titulo)}.prato .preco{font-size:1.25rem;align-self:end}
 .entrega{background:#ffb71b;color:#4a1206;padding:clamp(64px,9vw,130px) clamp(16px,3.5vw,48px)}.entrega p{font-size:1.25rem;margin-top:16px}
 footer{background:#4a1206;color:#ffb71b;font:400 clamp(2.4rem,11vw,10rem)/1 var(--titulo);padding:34px clamp(16px,3.5vw,48px) 44px;overflow-wrap:anywhere}
+.dupla{background:#1d7443;color:#fff3d6;padding:clamp(64px,9vw,130px) clamp(16px,3.5vw,48px)}.dupla h2{font-size:clamp(2.6rem,7vw,6rem);line-height:.92}.dupla>div{margin-top:36px}
+.entrega{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}.entregas p{font-size:1.05rem;margin:0}
+@media(max-width:820px){.entrega{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){
 .ir{display:none}.marca{font-size:1.2rem}
 .palco{--P:min(98vw,46svh)}
@@ -37,3 +40,6 @@ footer{background:#4a1206;color:#ffb71b;font:400 clamp(2.4rem,11vw,10rem)/1 var(
 .chao{height:130px}
 .tem-pedido .atalhos{bottom:84px}.tem-pedido .rola{bottom:140px}.tem-pedido .chao{height:180px}.tem-pedido .palco{--P:min(98vw,41svh)}
 }
+
+/* o topo fixo não cobre o título ao usar os links do menu */
+@media(max-width:760px){html{scroll-padding-top:40px}}

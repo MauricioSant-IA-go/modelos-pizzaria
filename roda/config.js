@@ -9,8 +9,18 @@ window.CONFIG = {
   diasTexto: "Terça a domingo",
   abre: "18:00",
   fecha: "23:30",
-  taxa: 7,               // taxa de entrega em reais
+  // Entrega: uma linha por bairro. Lista vazia ([]) = taxa única para todos, a de "taxa"
+  bairros: [
+    { nome: "Centro", taxa: 5, tempo: "30 a 45 min" },
+    { nome: "Jardim das Flores", taxa: 7, tempo: "40 a 55 min" },
+    { nome: "Vila Nova", taxa: 9, tempo: "45 a 60 min" },
+    { nome: "Parque do Lago", taxa: 12, tempo: "50 a 70 min" }
+  ],
+  taxa: 7,               // usada só quando a lista de bairros está vazia
+  pedidoMinimo: 35,      // em reais, só para entrega. 0 = sem mínimo
+  gratisAcima: 150,      // entrega grátis a partir deste valor. 0 = nunca
   tempo: "40 a 60 min",
   meioAMeio: "media",    // "media" das duas metades ou "maior" preço
+  montador: false,       // true = inclui a área "Monte sua pizza" (opcional)
   demo: true             // false tira o aviso de demonstração
 };

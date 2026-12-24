@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Monte a sua pizza</title>
+<meta name="description" content="Escolha os ingredientes, arraste para a massa e peça pelo WhatsApp.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f4d49">
+<link rel="icon" href="../comum/fotos/margherita-p.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;800&family=Dela+Gothic+One&display=swap">
+<link rel="stylesheet" href="../comum/base.css">
+<style>
+:root{--titulo:"Dela Gothic One",system-ui,sans-serif;--texto:"Albert Sans",system-ui,sans-serif;--fundo:#0f4d49;--tinta:#f1f7f4;--acao:#ffcf3f;--acao-tinta:#2a1a00;--painel:#fff;--painel-tinta:#12302e;--campo:#fff;--linha:#a9c4c0;--raio:14px;--foco:#fff}
+.topo{display:flex;justify-content:space-between;align-items:center;gap:12px;height:56px;padding:0 clamp(16px,4vw,64px);background:#0a3a37}.topo b{font:400 1.05rem/1.1 var(--titulo)}
+.topo button{min-height:44px;padding:0 16px;border:2px solid var(--tinta);border-radius:14px;background:none;font-weight:700;white-space:nowrap}
+main{--topo:56px}main .mt{min-height:calc(100dvh - 56px)}.barra-pedido{display:none}.tem-pedido .demo{padding-bottom:14px}
+</style>
+</head>
+<body>
+<header class="topo"><b data-cfg="nome"></b><button type="button" data-abrir-pedido>Pedido (<span data-qtd>0</span>)</button></header>
+<main id="montador"></main>
+<script src="config.js"></script><script src="../comum/cardapio.js"></script><script src="../comum/pedido.js"></script>
+</body>
+</html>
