@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Forno da Vila</title>
+<meta name="description" content="Pizza no forno a lenha, com cardápio, pedido e reserva pelo WhatsApp.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3a1d10">
+<link rel="icon" href="../comum/fotos/margherita-p.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="../comum/base.css"><link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="pula" href="#cardapio">Ir para o cardápio</a>
+<main>
+<section class="pista" id="inicio" aria-label="Pizzas da casa">
+ <div class="palco" id="palco">
+  <div class="cena" id="cena"><div class="roda" id="roda"></div><div id="pizzas"></div></div>
+  <div class="fumaca" aria-hidden="true"><i></i><i></i><i></i></div>
+  <header class="topo">
+    <a class="marca" href="#inicio" data-cfg="nome">Forno da Vila</a>
+    <nav aria-label="Principal"><a href="#cardapio">Cardápio</a><a href="#casa">A casa</a><a href="#reserva">Reservar</a></nav>
+    <button class="ver-pedido" type="button" data-abrir-pedido>Pedido (<span data-qtd>0</span>)</button>
+  </header>
+  <div class="ficha">
+    <h1>Pizza no forno a lenha em <span data-cfg="cidade"></span></h1>
+    <div id="ficha" aria-live="polite"></div>
+    <div class="girar"><button type="button" id="volta" aria-label="Pizza anterior">‹</button><button type="button" id="vai" aria-label="Próxima pizza">›</button><span id="conta"></span><a href="#cardapio">Ver todas</a></div>
+  </div>
+  <span class="convite" id="convite" aria-hidden="true">Ver ingredientes</span>
+ </div>
+</section>
+<section class="carta" id="cardapio"><h2>O que sai do forno hoje</h2><div data-cardapio></div></section>
+<section class="casa" id="casa">
+  <img src="mesa.webp" width="1500" height="1500" loading="lazy" alt="Mesa redonda vista de cima com sete pizzas diferentes">
+  <div><h2>Uma mesa, todo mundo escolhe</h2>
+  <p>A massa descansa de um dia para o outro e abre na mão. O forno faz o resto: borda alta, fundo firme e recheio no ponto.</p>
+  <p>Venha com fome e com gente. Cada um pede um sabor e a mesa gira.</p></div>
+</section>
+<section class="reserva" id="reserva">
+  <div><h2>Guarde a sua mesa</h2>
+  <p><span data-cfg="diasTexto"></span>, das <span data-cfg="abre"></span> às <span data-cfg="fecha"></span><br><span data-cfg="endereco"></span>, <span data-cfg="cidade"></span></p>
+  <p class="situacao" data-status></p></div>
+  <form data-reserva>
+    <label class="campo">Dia<input type="date" name="data" required></label>
+    <label class="campo">Hora<input type="time" name="hora" value="20:00" required></label>
+    <label class="campo">Pessoas<input type="number" name="pessoas" min="1" max="30" value="4" required></label>
+    <label class="campo">Seu nome<input name="nome" autocomplete="name" maxlength="60" required></label>
+    <button class="botao" type="submit">Reservar pelo WhatsApp</button>
+  </form>
+</section>
+</main>
+<footer><b data-cfg="nome"></b><span data-cfg="endereco"></span></footer>
+<script src="config.js"></script><script src="../comum/cardapio.js"></script><script src="../comum/pedido.js"></script><script src="app.js"></script>
+</body>
+</html>

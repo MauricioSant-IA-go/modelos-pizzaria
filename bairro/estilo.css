@@ -1,0 +1,42 @@
+:root{--titulo:"Paytone One",system-ui,sans-serif;--texto:Mulish,system-ui,sans-serif;--azul:#1f4f9c;--ceu:#dce9f8;--tomate:#cf2a1d;--queijo:#ffd04d;
+--fundo:#fff;--tinta:#14233f;--acao:var(--tomate);--acao-tinta:#fff;--painel:#fff;--painel-tinta:#14233f;--campo:#fff;--linha:#a9bfdd;--raio:12px;--foco:var(--tomate)}
+.topo{display:flex;align-items:center;gap:26px;padding:12px clamp(16px,3.5vw,48px);background:#fff;position:sticky;top:0;z-index:10}
+.marca{font-family:var(--titulo);color:var(--azul);font-size:1.45rem;line-height:1.05;text-decoration:none;margin-right:auto}
+.topo p{display:flex;gap:16px;font-size:.98rem}.topo p b[data-status=aberto]{color:#17713a}.topo>a:not(.marca){font-weight:600;padding:10px 0}
+.ver-pedido{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--azul);color:#fff;font-weight:800;white-space:nowrap}
+.montar{padding:clamp(20px,2.2vw,40px) clamp(16px,3.5vw,48px) 26px;background-color:var(--azul);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%231f4f9c'/%3E%3Cg fill='none' stroke='%233a6bb8' stroke-width='3'%3E%3Cpath d='M0 0h120v120H0z'/%3E%3Cpath d='M60 12c14 20 28 34 48 48-20 14-34 28-48 48-14-20-28-34-48-48 20-14 34-28 48-48z'/%3E%3Ccircle cx='60' cy='60' r='15'/%3E%3Cpath d='M0 30A30 30 0 0 0 30 0M90 0a30 30 0 0 0 30 30M120 90a30 30 0 0 0-30 30M30 120A30 30 0 0 0 0 90'/%3E%3C/g%3E%3C/svg%3E");color:#fff;--foco:var(--queijo)}
+.montar h1{font-size:clamp(2rem,3.5vw,3.3rem);text-align:center;margin:0 auto}
+.bancada{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,560px) minmax(220px,300px);justify-content:center;align-items:center;gap:clamp(16px,2.5vw,40px);margin-top:18px}
+.lado{border:0;padding:0;margin:0;min-width:0;display:grid;gap:4px}.lado legend{font:400 1.25rem/1 var(--titulo);padding:0;margin-bottom:10px}
+.lado label{position:relative;display:block}.lado input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.lado label span{display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 12px 2px 5px;border-radius:12px;background:#fff;color:#14233f;font-weight:600;line-height:1.15}
+.lado img{width:40px;height:40px}.lado input:checked+span{background:var(--queijo);font-weight:800}.lado input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.pizza{position:relative;width:min(100%,54svh);min-width:240px;aspect-ratio:1;margin:auto;filter:drop-shadow(0 22px 22px rgb(5 20 50/.55))}
+.pizza img{position:absolute;inset:0;width:100%;height:100%}.pizza .esq{translate:-1% 0}.pizza .dir{translate:1% 0}
+.fecha-conta{display:flex;justify-content:space-between;align-items:end;gap:20px;max-width:1240px;margin:18px auto 0;background:#fff;color:#14233f;border-radius:18px;padding:12px 20px;--foco:var(--tomate)}
+#resumo{font:400 1.3rem/1.15 var(--titulo);margin-bottom:8px}.tamanhos .opcoes legend{position:absolute;clip-path:inset(50%)}
+.fecha-conta .botao{min-height:60px;font-size:1.15rem;flex:none}
+.semana{padding:clamp(52px,7vw,96px) clamp(16px,3.5vw,48px);background:var(--queijo);color:#14233f}
+.semana h2,.carta>h2,.onde h2{font-size:clamp(2rem,4.6vw,3.8rem)}
+.semana ol{list-style:none;padding:0;margin:30px 0 0;display:grid;grid-template-columns:repeat(7,1fr);gap:0 18px}
+.semana li{padding:14px 0;border-top:4px solid #14233f}.semana li b{display:block;font:400 1.2rem/1.1 var(--titulo);margin-bottom:6px}
+.semana li.hoje{background:var(--tomate);color:#fff;border-color:var(--tomate);border-radius:12px;padding:14px;margin-top:-8px}
+.nota{margin-top:26px}
+.carta{padding:clamp(52px,7vw,96px) clamp(16px,3.5vw,48px);background:var(--ceu)}
+.carta>div{margin-top:30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:36px clamp(28px,4vw,60px)}
+.grupo h3{color:var(--azul);font-size:1.5rem;margin-bottom:6px}.prato{border-bottom:2px dashed #8fb0dc}.prato .preco{color:var(--tomate)}
+.carta .prato .preco{color:#b3200f}
+.onde{padding:clamp(52px,7vw,96px) clamp(16px,3.5vw,48px)}.onde p{font-size:1.2rem;margin-top:12px}
+footer{background:var(--azul);color:#fff;font:400 1.6rem/1 var(--titulo);padding:30px clamp(16px,3.5vw,48px)}
+@media(max-width:900px){
+.topo{gap:12px;flex-wrap:wrap;padding:10px 16px}.marca{font-size:1.2rem}.topo>a:not(.marca){display:none}.topo p{order:5;width:100%;font-size:.95rem}
+.montar{padding:24px 0 20px}.montar h1{padding:0 16px}
+.bancada{grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}.centro{order:-1}.pizza{width:min(70vw,40svh)}
+.lado{display:flex;overflow-x:auto;gap:8px;padding:0 16px 6px;scrollbar-width:none;position:relative;padding-top:30px}.lado legend{position:absolute;left:16px;top:0;float:left}
+.lado label{flex:none}.fecha-conta{flex-direction:column;align-items:stretch;margin:16px 16px 0}
+.semana ol{grid-template-columns:1fr}.semana li{display:grid;grid-template-columns:100px 1fr;padding:12px 0}.semana li.hoje{margin:0 -10px;padding:12px 10px}
+.prato{grid-template-columns:72px 1fr auto;gap:12px}
+}
+@media(max-width:420px){.tamanhos .opcoes label{flex:1 1 90px}.tamanhos .opcoes span{padding:8px 10px}}
+/* no computador o botão Pedido do topo já fica sempre à vista */
+@media(min-width:901px){.barra-pedido{display:none}.tem-pedido .demo{padding-bottom:14px}}
