@@ -61,3 +61,18 @@ a{color:inherit}
 .metades input:checked+span{background:var(--painel-tinta);color:var(--painel);border-color:var(--painel-tinta)}.metades input:focus-visible+span{outline:3px solid var(--acao);outline-offset:2px}
 @media(max-width:760px){.meio{grid-template-columns:minmax(0,1fr)}.meio .foto-dupla{width:min(70vw,300px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* cupom, selos, pagamento, acompanhamento e meus pedidos */
+.descontos{display:grid;gap:8px}.cupom{display:flex;gap:8px;align-items:end}.cupom .campo{flex:1}.cupom input{text-transform:uppercase}.descontos p{font-size:.95rem}
+.troca{display:flex;gap:12px;align-items:center;font-weight:600;min-height:44px}.troca input{width:24px;height:24px;flex:none}
+.elo{justify-self:start;min-height:44px;padding:0;border:0;background:none;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.passos{list-style:none;margin:0;padding:0}.passos li{position:relative;display:flex;justify-content:space-between;gap:12px;padding:0 0 22px 40px;opacity:.6}.passos li b{font-weight:500}
+.passos li::before{content:"";position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;border:2px solid var(--painel-tinta);background:var(--painel);z-index:1}
+.passos li::after{content:"";position:absolute;left:11px;top:24px;bottom:0;width:2px;background:var(--linha)}.passos li:last-child{padding-bottom:0}.passos li:last-child::after{display:none}
+.passos .ok,.passos .atual{opacity:1}.passos .ok::before{content:"✓";display:grid;place-items:center;background:var(--painel-tinta);color:var(--painel);font-size:.85rem;font-weight:800}.passos .ok::after{background:var(--painel-tinta)}
+.passos .atual b{font-weight:800}.passos .atual::before{background:var(--acao);box-shadow:0 0 0 5px color-mix(in srgb,var(--acao) 35%,transparent)}
+.previsao{font-size:1.1rem}.pendente{display:grid;gap:12px;padding:16px;border-radius:min(calc(var(--raio)*.6),16px);background:#fff1cf;color:#3a2600}
+.valorzao{font:400 2.8rem/1 var(--titulo)}.itens.simples li{grid-template-columns:1fr auto;align-items:start}.itens.simples li>div:first-child{grid-column:auto}
+.cartela{display:grid;gap:10px;padding:18px;border-radius:min(calc(var(--raio)*.6),16px);border:2px dashed var(--linha)}.cartela b{font-size:1.15rem}
+.selos{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}.selos i{aspect-ratio:1;border-radius:50%;border:2px solid var(--linha)}.selos .on{border:0;background:url(fotos/peperoni-p.webp) center/108%}
+.historico li{display:grid;gap:8px;padding:18px 0;border-bottom:1.5px solid var(--linha)}.historico li>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:10px}.historico .pares>*{flex:1 1 120px;min-height:46px;padding-inline:12px}
+.situacao{padding:4px 12px;border-radius:99px;background:var(--painel-tinta);color:var(--painel);font-size:.9rem;font-weight:600}.situacao[data-s=pagar]{background:#fff1cf;color:#3a2600}.situacao[data-s=cancelado]{background:#f3d4cf;color:#6d1408}

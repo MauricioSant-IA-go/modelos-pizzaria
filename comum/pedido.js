@@ -11,6 +11,10 @@
   cfg.whatsapp = (cfg.whatsapp || "").replace(/\D/g, "").slice(0, 15);
 
   if (q.get("montador") === "1" && !cfg.montador) cfg.montador = true;
+  // Pagamento pelo site, acompanhamento, selos e painel precisam de um servidor no site real: até lá só aparecem na demonstração
+  const sistema = !!(cfg.demo && cfg.sistema);
+  if (!sistema) cfg.fidelidade = null;
+  Loja.abre(cfg.nome); Loja.pasta = "../";
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -58,11 +62,14 @@
   // ---------- carrinho ----------
   const chave = "pedido:" + location.pathname + ":" + cfg.nome;
   let itens = [];
+  function valido(i) {
+    return i.q > 0 && (i.montada ? cfg.montador && Date.now() - i.quando < 432e5 && i.preco > 0 : i.bebida ? BEBIDAS.some((b) => b.id === i.bebida)
+      : pizza(i.a) && (!i.b || pizza(i.b)) && tam(i.tamanho) && borda(i.borda));
+  }
   try {
     const g = JSON.parse(localStorage.getItem(chave)) || [];
     // pizza montada guarda o próprio preço: vale por 12 horas, para nunca sair com preço antigo
-    itens = g.filter((i) => i.q > 0 && (i.montada ? cfg.montador && Date.now() - i.quando < 432e5 && i.preco > 0 : i.bebida ? BEBIDAS.some((b) => b.id === i.bebida)
-      : pizza(i.a) && (!i.b || pizza(i.b)) && tam(i.tamanho) && borda(i.borda)));
+    itens = g.filter(valido);
   } catch { itens = []; }
   let entrega = "entrega", local = "";
   const BAIRROS = cfg.bairros || [];
@@ -81,6 +88,23 @@
   const gratis = () => entrega === "entrega" && !aCombinar() && cfg.gratisAcima > 0 && sub() >= cfg.gratisAcima;
   const taxa = () => (entrega !== "entrega" || aCombinar() || gratis() ? 0 : noBairro() ? noBairro().taxa : cfg.taxa);
   const falta = () => (entrega === "entrega" ? Math.max(0, (cfg.pedidoMinimo || 0) - sub()) : 0);
+  // Cupom ou selos: um desconto por pedido
+  let cupom = "", trocaSelos = false;
+  const achaCupom = (c) => (cfg.cupons || []).find((x) => x.codigo === c);
+  function erroCupom(c) {
+    const x = achaCupom(c); if (!x) return "Esse cupom não existe. Confira as letras.";
+    if (x.minimo && sub() < x.minimo) return `Esse cupom vale para pedidos a partir de ${fmt(x.minimo)}.`;
+    if (x.primeira && sistema && Loja.ler().some((o) => !o.exemplo && o.status !== "cancelado")) return "Esse cupom vale só na primeira compra.";
+    if (x.tipo === "entrega" && entrega !== "entrega") return "Esse cupom vale só para entrega.";
+    return "";
+  }
+  const podeTrocar = () => !!cfg.fidelidade && Loja.selos() >= cfg.fidelidade.selos;
+  function abatimento() {
+    if (trocaSelos && podeTrocar()) return { valor: Math.min(cfg.fidelidade.premio, sub()), motivo: "Cartela de selos" };
+    const x = cupom && !erroCupom(cupom) && achaCupom(cupom); if (!x) return { valor: 0, motivo: "" };
+    return { valor: x.tipo === "porcento" ? Math.round(sub() * x.valor) / 100 : x.tipo === "entrega" ? taxa() : Math.min(x.valor, sub()), motivo: `Cupom ${x.codigo}${x.primeira && !sistema ? " (conferir primeira compra)" : ""}` };
+  }
+  const total = () => Math.max(0, Math.round((sub() + taxa() - abatimento().valor) * 100) / 100);
   const mudaLocal = (v) => { local = v; try { sessionStorage.setItem(chave + ":bairro", v); } catch { /* sem armazenamento */ } $$("[data-entrega]").forEach((n) => n.dispatchEvent(new Event("mudou"))); };
   const opcoesBairro = () => [el("option", { value: "", selected: !local }, "Escolha o bairro"), ...BAIRROS.map((b) => el("option", { value: b.nome, selected: b.nome === local }, b.nome)), el("option", { value: "outro", selected: local === "outro" }, "Outro bairro")];
 
@@ -88,8 +112,11 @@
     try { localStorage.setItem(chave, JSON.stringify(itens)); } catch { /* sem armazenamento */ }
     $$("[data-qtd]").forEach((n) => { n.textContent = qtd(); });
     $$("[data-total]").forEach((n) => { n.textContent = fmt(sub()); });
-    barra.hidden = !qtd();
-    document.body.classList.toggle("tem-pedido", !!qtd());
+    // sem nada no carrinho, a barra mostra o pedido que está a caminho
+    const o = !qtd() && conta?.emAberto();
+    barra.hidden = !qtd() && !o; barra.classList.toggle("andamento", !!o);
+    barra.replaceChildren(...(o ? [el("span", {}, `Pedido nº ${o.num}`), el("b", {}, Loja.nomeStatus(o))] : [el("span", {}, `Ver pedido (${qtd()})`), el("b", {}, fmt(sub()))]));
+    document.body.classList.toggle("tem-pedido", !barra.hidden);
   }
   function adicionar(novo) {
     const id = (i) => [i.nome, i.info, i.bebida, i.a, i.b, i.tamanho, i.borda, i.obs].join("|");
@@ -109,8 +136,7 @@
   const aviso = el("div", { classe: "aviso", role: "status" }); document.body.append(aviso);
   let tAviso;
   function avisar(t) { aviso.textContent = t; aviso.classList.add("on"); clearTimeout(tAviso); tAviso = setTimeout(() => aviso.classList.remove("on"), 2400); }
-  const barra = el("button", { classe: "barra-pedido", type: "button", onclick: () => abrirPedido() },
-    el("span", {}, "Ver pedido (", el("b", { "data-qtd": "" }), ")"), el("b", { "data-total": "" }));
+  const barra = el("button", { classe: "barra-pedido", type: "button", onclick: () => { const o = !qtd() && conta?.emAberto(); if (o) conta.acompanhar(o.num); else abrirPedido(); } });
   document.body.append(barra);
 
   const opcoes = (legenda, nome, lista, atual, extra, muda) => el("fieldset", { classe: "opcoes" }, el("legend", {}, legenda),
@@ -143,33 +169,60 @@
     ver(); dPizza.showModal(); dPizza.scrollTop = 0;
   }
 
-  const ficha = { nome: "", end: "", ref: "", pag: "Pix", troco: "" };
+  const ficha = { nome: "", tel: "", end: "", ref: "", pag: sistema ? "Pix pelo site" : "Pix", troco: "", cupom: "" };
+  const PAGAR = [...(sistema ? ["Pix pelo site", "Cartão pelo site"] : []), "Pix", "Cartão", "Dinheiro"];
+  const online = () => ficha.pag.endsWith("pelo site");
+  let avisoCupom = "";
+  function usaCupom() {
+    const c = ficha.cupom.trim().toUpperCase(); cupom = ""; avisoCupom = "";
+    if (c) { avisoCupom = erroCupom(c); if (!avisoCupom) { cupom = c; trocaSelos = false; } }
+    desenharPedido(); $(".cupom input", dPedido)?.focus();
+  }
+  const areaDesconto = () => el("div", { classe: "descontos" },
+    (cfg.cupons || []).length > 0 && el("div", { classe: "cupom" }, el("label", { classe: "campo" }, "Cupom de desconto", el("input", { value: ficha.cupom, maxlength: "20", autocapitalize: "characters", oninput: (e) => { ficha.cupom = e.target.value; }, onkeydown: (e) => { if (e.key === "Enter") { e.preventDefault(); usaCupom(); } } })),
+      el("button", { classe: "botao vazado", type: "button", onclick: usaCupom }, "Aplicar")),
+    el("p", { role: "status" }, cupom && erroCupom(cupom) ? `Cupom suspenso: ${erroCupom(cupom).toLowerCase()}` : avisoCupom || (cupom ? achaCupom(cupom).texto : cfg.demo && (cfg.cupons || []).length ? `Para testar: ${cfg.cupons.map((x) => x.codigo).join(" ou ")}` : "")),
+    podeTrocar() && el("label", { classe: "troca" }, el("input", { type: "checkbox", checked: trocaSelos, onchange: (e) => { trocaSelos = e.target.checked; if (trocaSelos) { cupom = ficha.cupom = avisoCupom = ""; } desenharPedido(); } }), `Usar minha cartela completa: ${fmt(cfg.fidelidade.premio)} de desconto`));
+  function registrar() {
+    const d = abatimento(), p = Loja.novo({ nome: ficha.nome.trim(), tel: ficha.tel.replace(/\D/g, ""), retirada: entrega !== "entrega", end: entrega === "entrega" ? ficha.end.trim() + (noBairro() ? `, ${local}` : "") : "", ref: entrega === "entrega" ? ficha.ref.trim() : "", tempo: noBairro()?.tempo || cfg.tempo,
+      itens: itens.map((i) => ({ q: i.q, nome: nomeItem(i), info: infoItem(i), grupo: i.bebida ? "Bebidas" : i.montada ? "Montadas pelo cliente" : "Pizzas", valor: i.q * unit(i) })), carrinho: itens, pizzas: itens.reduce((s, i) => s + (i.bebida ? 0 : i.q), 0),
+      desconto: d.valor, motivo: d.motivo, selosUsados: trocaSelos && podeTrocar() ? cfg.fidelidade.selos : 0, textoTaxa: textoTaxa(), total: total(), online: online(), pag: online() ? ficha.pag : `${ficha.pag} na ${entrega === "entrega" ? "entrega" : "retirada"}${ficha.pag === "Dinheiro" && ficha.troco.trim() ? `, troco para R$ ${ficha.troco.trim()}` : ""}`, texto: textoPedido() });
+    itens = []; cupom = ficha.cupom = avisoCupom = ""; trocaSelos = false; salvar(); dPedido.close();
+    conta.acompanhar(p.num); if (p.online) conta.pagar(p.num);
+  }
+  function repetir(o) {
+    // pizza montada volta com o preço de hoje; o que saiu do cardápio fica de fora
+    const volta = o.carrinho.map((i) => (i.montada && i.receita && window.Casa.precoReceita ? { ...i, preco: Casa.precoReceita(i.receita), quando: Date.now() } : { ...i })).filter(valido);
+    volta.forEach(adicionar); if (volta.length < o.carrinho.length) avisar("Alguns itens não estão mais disponíveis"); abrirPedido();
+  }
   function abrirPedido() { desenharPedido(); if (!dPedido.open) dPedido.showModal(); }
   function desenharPedido() {
     const muda = (i, d) => { i.q += d; if (i.q < 1) itens = itens.filter((x) => x !== i); salvar(); desenharPedido(); };
     const campo = (rot, k, props = {}) => el("label", { classe: "campo" }, rot, el("input", { value: ficha[k], oninput: (e) => { ficha[k] = e.target.value; }, ...props }));
     if (!itens.length) {
       dPedido.replaceChildren(fechar(dPedido), el("div", { classe: "corpo" }, el("h2", {}, "Seu pedido está vazio"),
-        el("p", {}, "Escolha uma pizza no cardápio e ela aparece aqui."), el("button", { classe: "botao", type: "button", onclick: () => { dPedido.close(); $("#cardapio")?.scrollIntoView(); } }, "Ver cardápio")));
+        el("p", {}, "Escolha uma pizza e ela aparece aqui."), el("button", { classe: "botao", type: "button", onclick: () => { dPedido.close(); $("#cardapio")?.scrollIntoView(); } }, $("#cardapio") ? "Ver cardápio" : "Montar minha pizza"), conta && el("button", { classe: "botao vazado", type: "button", onclick: () => { dPedido.close(); conta.conta(); } }, "Meus pedidos e selos")));
       return;
     }
-    const f = el("form", { classe: "corpo", onsubmit: (e) => { e.preventDefault(); if (!falta()) enviar(textoPedido()); } },
+    const f = el("form", { classe: "corpo", onsubmit: (e) => { e.preventDefault(); if (!falta()) { if (sistema) registrar(); else enviar(textoPedido()); } } },
       el("h2", {}, "Seu pedido"),
       el("ul", { classe: "itens" }, itens.map((i) => el("li", {}, el("div", {}, el("b", {}, nomeItem(i)), el("small", {}, infoItem(i))),
         contador(i.q, (d) => muda(i, d), nomeItem(i)), el("span", {}, fmt(i.q * unit(i)))))),
       el("div", { classe: "bebidas" }, el("p", {}, "Leva uma bebida?"), BEBIDAS.map((b) => el("button", { type: "button", onclick: () => { adicionar({ bebida: b.id, q: 1 }); desenharPedido(); } }, `${b.nome}, ${fmt(b.preco)}`))),
       opcoes("Como você recebe", "entrega", [{ id: "entrega", nome: "Entrega", i: gratis() ? "grátis neste pedido" : BAIRROS.length ? "taxa pelo bairro" : `${fmt(cfg.taxa)}, ${cfg.tempo}` }, { id: "retirada", nome: "Retirada", i: "sem taxa" }], entrega, (o) => o.i, (v) => { entrega = v; desenharPedido(); }),
       campo("Seu nome", "nome", { required: true, autocomplete: "name", maxlength: "60" }),
+      sistema && campo("Seu WhatsApp, para avisar sobre o pedido", "tel", { required: true, type: "tel", inputmode: "tel", autocomplete: "tel", maxlength: "20", title: "DDD e número, por exemplo 13 99999 8888", pattern: "(\\D*\\d){10,13}\\D*", placeholder: "Ex.: 13 99999 8888" }),
       entrega === "entrega" && BAIRROS.length > 0 && el("label", { classe: "campo" }, "Bairro", el("select", { required: true, onchange: (e) => { mudaLocal(e.target.value); desenharPedido(); } }, opcoesBairro())),
       entrega === "entrega" && campo(BAIRROS.length ? "Rua e número" : "Endereço de entrega", "end", { required: true, autocomplete: "street-address", maxlength: "160", placeholder: local === "outro" ? "Rua, número e bairro" : BAIRROS.length ? "Ex.: Rua das Flores, 120" : "Rua, número, bairro" }),
       entrega === "entrega" && campo("Complemento ou referência", "ref", { maxlength: "100", placeholder: "Ex.: apto 32, portão azul" }),
-      el("label", { classe: "campo" }, "Pagamento na entrega", el("select", { onchange: (e) => { ficha.pag = e.target.value; desenharPedido(); } },
-        ["Pix", "Cartão", "Dinheiro"].map((p) => el("option", { value: p, selected: p === ficha.pag }, p)))),
+      el("label", { classe: "campo" }, sistema ? "Pagamento" : "Pagamento na entrega", el("select", { onchange: (e) => { ficha.pag = e.target.value; desenharPedido(); } },
+        PAGAR.map((p) => el("option", { value: p, selected: p === ficha.pag }, sistema && !p.endsWith("site") ? `${p} na ${entrega}` : p)))),
       ficha.pag === "Dinheiro" && campo("Troco para quanto?", "troco", { inputmode: "numeric", maxlength: "10", placeholder: "Ex.: 100" }),
-      el("dl", { classe: "contas" }, el("dt", {}, "Itens"), el("dd", {}, fmt(sub())), entrega === "entrega" && [el("dt", {}, "Entrega"), el("dd", {}, textoTaxa())],
-        el("dt", { classe: "tot" }, "Total"), el("dd", { classe: "tot" }, fmt(sub() + taxa()))),
+      areaDesconto(),
+      el("dl", { classe: "contas" }, el("dt", {}, "Itens"), el("dd", {}, fmt(sub())), abatimento().valor > 0 && [el("dt", {}, abatimento().motivo), el("dd", {}, `− ${fmt(abatimento().valor)}`)], entrega === "entrega" && [el("dt", {}, "Entrega"), el("dd", {}, textoTaxa())],
+        el("dt", { classe: "tot" }, "Total"), el("dd", { classe: "tot" }, fmt(total()))),
       falta() > 0 && el("p", { classe: "falta", role: "status" }, `Para entrega, o pedido mínimo é ${fmt(cfg.pedidoMinimo)}. Faltam ${fmt(falta())}.`),
-      el("button", { classe: "botao", type: "submit", disabled: falta() > 0 }, "Enviar pedido pelo WhatsApp"));
+      el("button", { classe: "botao", type: "submit", disabled: falta() > 0 }, sistema ? (online() ? "Fazer pedido e pagar" : "Fazer pedido") : "Enviar pedido pelo WhatsApp"));
     dPedido.replaceChildren(fechar(dPedido), f);
   }
   const textoTaxa = () => (gratis() ? "grátis" : !aCombinar() ? fmt(taxa()) : local ? "a combinar" : "escolha o bairro");
@@ -177,7 +230,8 @@
     const l = [`*Pedido para ${cfg.nome}*`, ""];
     itens.forEach((i) => { l.push(`${i.q}x ${nomeItem(i)}: ${fmt(i.q * unit(i))}`); if (infoItem(i)) infoItem(i).split("\n").forEach((x) => l.push(`   ${x}`)); });
     l.push("", `Itens: ${fmt(sub())}`); if (entrega === "entrega") l.push(`Entrega: ${textoTaxa()}`);
-    l.push(`*Total: ${fmt(sub() + taxa())}*`, "", `Nome: ${ficha.nome.trim()}`,
+    if (abatimento().valor > 0) l.push(`${abatimento().motivo}: - ${fmt(abatimento().valor)}`);
+    l.push(`*Total: ${fmt(total())}*`, "", `Nome: ${ficha.nome.trim()}`,
       ...(entrega === "entrega" ? [`Entregar em: ${ficha.end.trim()}${noBairro() ? `, ${local}` : ""}`, ficha.ref.trim() && `Referência: ${ficha.ref.trim()}`].filter(Boolean) : ["Vou retirar no balcão"]),
       `Pagamento: ${ficha.pag}${ficha.pag === "Dinheiro" && ficha.troco.trim() ? `, troco para R$ ${ficha.troco.trim()}` : ""}`);
     return l.join("\n");
@@ -187,10 +241,13 @@
     if (cfg.whatsapp.length >= 12) { window.open(`https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(texto)}`, "_blank", "noopener"); return; }
     dZap.replaceChildren(fechar(dZap), el("div", { classe: "corpo" }, el("h2", {}, "É assim que chega no seu WhatsApp"),
       el("div", { classe: "conversa" }, el("p", {}, texto.replaceAll("*", ""))),
-      el("p", {}, "Este site é uma demonstração, nenhum pedido foi enviado. Na versão da sua pizzaria, a conversa abre direto no número da casa."),
+      el("p", {}, "Este site é uma demonstração, nada foi enviado. Na versão da sua pizzaria, a conversa abre direto no número da casa."),
       el("button", { classe: "botao", type: "button", onclick: () => dZap.close() }, "Voltar ao site")));
     dZap.showModal();
   }
+
+  const conta = sistema ? Loja.telas({ cfg, el, fmt, janela, fechar, avisar, enviar, repetir }) : null;
+  addEventListener("loja", salvar);
 
   // ---------- áreas de entrega e de meio a meio: basta <div data-entrega></div> e <div data-meio></div> na página ----------
   $$("[data-entrega]").forEach((alvo) => {
@@ -201,7 +258,8 @@
       alvo.replaceChildren(BAIRROS.length ? el("label", { classe: "campo" }, "Onde você está?", el("select", { onchange: (e) => { mudaLocal(e.target.value); } }, opcoesBairro())) : "",
         el("p", { classe: "valor", "aria-live": "polite" }, el("b", {}, valor), el("span", {}, prazo)),
         linhas.length ? el("ul", {}, linhas.map((x) => el("li", {}, x))) : "",
-        el("div", { classe: "pares" }, el("button", { classe: "botao", type: "button", onclick: pede("entrega") }, "Pedir para entrega"), el("button", { classe: "botao vazado", type: "button", onclick: pede("retirada") }, "Vou retirar")));
+        el("div", { classe: "pares" }, el("button", { classe: "botao", type: "button", onclick: pede("entrega") }, "Pedir para entrega"), el("button", { classe: "botao vazado", type: "button", onclick: pede("retirada") }, "Vou retirar")),
+        conta ? el("button", { classe: "elo", type: "button", onclick: conta.conta }, "Acompanhar meu pedido") : "");
     };
     alvo.classList.add("entregas"); alvo.addEventListener("mudou", () => { const foco = alvo.contains(document.activeElement); ver(); if (foco) $("select", alvo)?.focus(); }); ver();
   });
@@ -233,7 +291,7 @@
   $$("[data-abrir-pedido]").forEach((n) => n.addEventListener("click", abrirPedido));
   if (cfg.demo) document.body.append(el("p", { classe: "demo" }, "Site de demonstração. Fotos, preços e endereço são ilustrativos."));
   salvar();
-  window.Casa = { cfg, $, $$, el, fmt, foto, pizza, precoPizza, adicionar, abrirPizza, abrirPedido, janela, fechar };
+  window.Casa = { conta, avisar, cfg, $, $$, el, fmt, foto, pizza, precoPizza, adicionar, abrirPizza, abrirPedido, janela, fechar };
 
   // Montador de pizza (opcional): só carrega quando config.js tem montador: true
   if (cfg.montador) {

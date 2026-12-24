@@ -21,6 +21,13 @@ window.CONFIG = {
   gratisAcima: 150,      // entrega grátis a partir deste valor. 0 = nunca
   tempo: "40 a 60 min",
   meioAMeio: "media",    // "media" das duas metades ou "maior" preço
+  // Cupons: tipo "porcento", "valor" (reais) ou "entrega" (grátis). primeira = só na primeira compra; minimo = valor do pedido
+  cupons: [
+    { codigo: "PRIMEIRA10", tipo: "porcento", valor: 10, primeira: true, texto: "10% de desconto na primeira compra" },
+    { codigo: "LEVAGRATIS", tipo: "entrega", minimo: 80, texto: "Entrega grátis neste pedido" }
+  ],
+  fidelidade: { selos: 10, premio: 50 }, // 10 pizzas entregues = R$ 50 de desconto. null = sem fidelidade
+  sistema: true,         // pagamento pelo site, acompanhamento, selos e painel (no site real pedem servidor; veja o LEIA-ME)
   montador: false,       // true = inclui a área "Monte sua pizza" (opcional)
   demo: true             // false tira o aviso de demonstração
 };
