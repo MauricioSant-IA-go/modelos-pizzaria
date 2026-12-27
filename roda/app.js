@@ -108,10 +108,26 @@
     girarAte(delta > 0 ? 0 : N - 1, delta > 0 ? N : -1);
   }
   $("#vai").onclick = () => virar(1); $("#volta").onclick = () => virar(-1);
+  const emCena = () => scrollY > topo() - innerHeight * .5 && scrollY < topo() + pista.offsetHeight - innerHeight * .5;
   addEventListener("keydown", (e) => {
     if (document.querySelector("dialog[open]") || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || scrollY > topo() + pista.offsetHeight - innerHeight * .5) return;
     if (e.key === "ArrowRight") virar(1); if (e.key === "ArrowLeft") virar(-1);
   });
+
+  // a roda nunca "trava": rolando com o mouse ou o dedo até a última (ou a primeira) pizza, o giro continua sem sair da seção
+  addEventListener("wheel", (e) => {
+    if (girando || document.querySelector("dialog[open]") || !emCena()) return;
+    if (e.deltaY > 0 && pos >= N - 1 - .02) { e.preventDefault(); virar(1); }
+    else if (e.deltaY < 0 && pos <= .02) { e.preventDefault(); virar(-1); }
+  }, { passive: false });
+  let toqueY = null;
+  addEventListener("touchstart", (e) => { toqueY = e.touches[0] ? e.touches[0].clientY : null; }, { passive: true });
+  addEventListener("touchmove", (e) => {
+    if (toqueY == null || girando || document.querySelector("dialog[open]") || !emCena()) return;
+    const y = e.touches[0].clientY, dy = toqueY - y; // dy > 0: dedo sobe (equivale a rolar pra baixo)
+    if (dy > 6 && pos >= N - 1 - .02) { e.preventDefault(); virar(1); toqueY = y; }
+    else if (dy < -6 && pos <= .02) { e.preventDefault(); virar(-1); toqueY = y; }
+  }, { passive: false });
 
   // arrastar para os lados gira a roda; para cima e para baixo continua sendo a rolagem normal
   let ini = null;
