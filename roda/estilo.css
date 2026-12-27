@@ -1,10 +1,12 @@
 :root{--titulo:Caprasimo,Georgia,serif;--texto:Figtree,system-ui,sans-serif;
---nogueira:#3a1d10;--brasa:#f6b23c;--farinha:#fff1d6;--manjericao:#2f5a2a;
---fundo:var(--nogueira);--tinta:var(--farinha);--acao:var(--brasa);--acao-tinta:#2a1208;--painel:var(--farinha);--painel-tinta:#2f160b;--campo:#fff;--linha:#c9a677;--raio:999px;--foco:#fff}
+      --nogueira:#3a1d10;--brasa:#f6b23c;--farinha:#fff1d6;--manjericao:#2f5a2a;
+      --fundo:var(--nogueira);--tinta:var(--farinha);--acao:var(--brasa);--acao-tinta:#2a1208;--painel:var(--farinha);--painel-tinta:#2f160b;--campo:#fff;--linha:#c9a677;--raio:999px;--foco:#fff}
+html{scroll-padding-top:104px}
 .campo input,.campo select,.opcoes span,.bebidas button{border-radius:14px}
-.topo{position:absolute;z-index:5;inset:0 0 auto;display:flex;align-items:center;gap:28px;padding:18px clamp(18px,4vw,56px) 46px;background:linear-gradient(#2a1208 20%,#2a120899 60%,transparent);pointer-events:none}.topo>*{pointer-events:auto}
-.marca{font-family:var(--titulo);font-size:1.6rem;text-decoration:none;margin-right:auto;line-height:1.05;max-width:12em}
-.topo nav{display:flex;gap:26px}.topo nav a{text-decoration:none;font-weight:600;padding:10px 0}.topo nav a:hover{text-decoration:underline;text-underline-offset:6px}
+.topo{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:28px;padding:18px clamp(18px,4vw,56px) 18px;background:linear-gradient(#2a1208ee 60%,#2a1208b3);backdrop-filter:blur(6px)}
+.marca{display:inline-flex;align-items:center;gap:12px;font-family:var(--titulo);font-size:1.6rem;text-decoration:none;margin-right:auto;line-height:1.05;max-width:16em}
+.logo-marca{height:2em;width:auto;display:block;flex:none}
+.topo nav{display:flex;gap:26px;flex-wrap:wrap}.topo nav a{text-decoration:none;font-weight:600;padding:10px 0}.topo nav a:hover{text-decoration:underline;text-underline-offset:6px}
 .ver-pedido{min-height:44px;padding:0 20px;border:2px solid var(--farinha);border-radius:99px;background:#3a1d10d0;font-weight:700;white-space:nowrap}
 /* A roda: P = pizza em foco, R = distância do eixo até a pizza. O eixo fica fora da tela, só o arco aparece. */
 .palco{--P:min(64svh,43vw);--R:calc(var(--P)*1.72);--fx:67%;--fy:57%;position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;background:radial-gradient(circle at 67% 40%,#6d3b1e,#3a1d10 60%);touch-action:pan-y;user-select:none}
@@ -25,9 +27,9 @@
 .fumaca{position:absolute;inset:0;pointer-events:none;z-index:1}.fumaca i{position:absolute;left:58%;bottom:20%;width:34vh;height:60vh;border-radius:50%;background:radial-gradient(closest-side,#fff1d626,transparent);animation:sobe 11s linear infinite;opacity:0}
 .fumaca i:nth-child(2){left:70%;animation-delay:-4s;animation-duration:13s}.fumaca i:nth-child(3){left:64%;animation-delay:-8s}
 @keyframes sobe{0%{transform:translateY(20%) scale(.6);opacity:0}30%{opacity:1}100%{transform:translate(-14%,-70%) scale(1.5);opacity:0}}
-.ficha{position:absolute;z-index:3;left:clamp(18px,4vw,56px);top:23%;width:min(420px,32vw)}
+.ficha{position:absolute;z-index:3;left:clamp(18px,4vw,56px);top:23%;width:min(560px,42vw)}
 .ficha h1{font:600 1.1rem/1.4 var(--texto);margin-bottom:14px}
-.nome{position:relative;overflow:hidden;padding-bottom:.14em;font-size:clamp(2.5rem,4.9vw,5rem);line-height:.98}.nome span{display:block}.nome .sai{position:absolute;left:0;top:0;right:0}
+.nome{position:relative;overflow-x:visible;overflow-y:hidden;padding-bottom:.14em;font-size:clamp(2.5rem,4.9vw,5rem);line-height:.98}.nome span{display:block}.nome .sai{position:absolute;left:0;top:0;right:0}
 #ficha p{margin:10px 0 18px;font-size:1.15rem}
 .ing{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}.ing li{padding:5px 13px;border:1.5px solid #c9a677;border-radius:99px;font-size:.98rem;background:#3a1d1099}
 .linha-preco{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.linha-preco b{font-size:1.7rem;font-variant-numeric:tabular-nums}
@@ -50,14 +52,14 @@ footer{display:flex;flex-wrap:wrap;gap:8px 28px;padding:26px clamp(18px,4vw,56px
 .leva{padding:clamp(56px,8vw,110px) clamp(18px,4vw,56px);display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;background:#5a2d18}.leva>div:first-child p{margin-top:18px;font-size:1.15rem;max-width:42ch}
 @media(max-width:820px){.leva{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){
-.topo{padding:14px 18px 30px;gap:12px}.topo nav{display:none}.marca{font-size:1.3rem}
-.palco{--P:min(76vw,39svh);--R:calc(var(--P)*1.4);--fx:50%;--fy:71%}
-.palco::before{background:linear-gradient(#3a1d10 34%,#3a1d10b3 46%,transparent 58%)}.palco.aberta .cena{transform:none}
-.ficha{left:18px;right:18px;width:auto;top:74px;bottom:0;pointer-events:none}.ficha .botao{pointer-events:auto}.ficha h1{margin-bottom:4px;font-size:1rem}
-.nome{font-size:clamp(2.1rem,10.4vw,2.9rem)}#ficha p{margin:4px 0 12px;font-size:1.05rem}
-.ing{gap:6px;margin-bottom:14px}.ing li{padding:3px 10px;font-size:.92rem}.linha-preco b{font-size:1.45rem}
-.girar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);margin:0;padding:5px 16px 5px 5px;border-radius:99px;background:#2a1208e6;white-space:nowrap;pointer-events:auto}.girar button{width:44px;height:44px}.tem-pedido .girar{bottom:82px}
-.casa,.reserva{grid-template-columns:1fr}.casa img{height:auto;aspect-ratio:1}
-.prato{grid-template-columns:72px 1fr auto;gap:12px}
+  .topo{padding:12px 18px;gap:12px}.topo nav{display:none}.marca{font-size:1.3rem}.logo-marca{height:1.7em}
+  .palco{--P:min(76vw,39svh);--R:calc(var(--P)*1.4);--fx:50%;--fy:71%}
+  .palco::before{background:linear-gradient(#3a1d10 34%,#3a1d10b3 46%,transparent 58%)}.palco.aberta .cena{transform:none}
+  .ficha{left:18px;right:18px;width:auto;top:74px;bottom:0;pointer-events:none}.ficha .botao{pointer-events:auto}.ficha h1{margin-bottom:4px;font-size:1rem}
+  .nome{font-size:clamp(2.1rem,10.4vw,2.9rem)}#ficha p{margin:4px 0 12px;font-size:1.05rem}
+  .ing{gap:6px;margin-bottom:14px}.ing li{padding:3px 10px;font-size:.92rem}.linha-preco b{font-size:1.45rem}
+  .girar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);margin:0;padding:5px 16px 5px 5px;border-radius:99px;background:#2a1208e6;white-space:nowrap;pointer-events:auto}.girar button{width:44px;height:44px}.tem-pedido .girar{bottom:82px}
+  .casa,.reserva{grid-template-columns:1fr}.casa img{height:auto;aspect-ratio:1}
+  .prato{grid-template-columns:72px 1fr auto;gap:12px}
 }
 @media(max-width:820px) and (max-height:740px){.ing{display:none}}
