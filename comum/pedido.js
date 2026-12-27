@@ -16,6 +16,20 @@
   if (!sistema) cfg.fidelidade = null;
   Loja.abre(cfg.nome); Loja.pasta = "../";
 
+  // ---------- de onde o cliente veio (utm da campanha, ou o site que trouxe ele) ----------
+  // Guardado na sessão: vale enquanto o cliente navega e só é lido de novo se ele voltar com outro link.
+  const chaveOrigem = "origem:" + cfg.nome;
+  function capturaOrigem() {
+    try { const g = JSON.parse(sessionStorage.getItem(chaveOrigem)); if (g?.fonte) return g; } catch { /* sem armazenamento */ }
+    const qOrigem = new URLSearchParams(location.search); // campanha funciona mesmo fora do modo demo
+    const utm = ["utm_source", "utm_medium", "utm_campaign"].map((k) => qOrigem.get(k)).find(Boolean);
+    let ref = ""; try { ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : ""; } catch { ref = ""; }
+    const o = { fonte: limpo(utm || ref, 60) || "Direto" };
+    try { sessionStorage.setItem(chaveOrigem, JSON.stringify(o)); } catch { /* sem armazenamento */ }
+    return o;
+  }
+  const origemPedido = capturaOrigem();
+
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const el = (tag, props = {}, ...filhos) => {
@@ -184,7 +198,7 @@
     el("p", { role: "status" }, cupom && erroCupom(cupom) ? `Cupom suspenso: ${erroCupom(cupom).toLowerCase()}` : avisoCupom || (cupom ? achaCupom(cupom).texto : cfg.demo && (cfg.cupons || []).length ? `Para testar: ${cfg.cupons.map((x) => x.codigo).join(" ou ")}` : "")),
     podeTrocar() && el("label", { classe: "troca" }, el("input", { type: "checkbox", checked: trocaSelos, onchange: (e) => { trocaSelos = e.target.checked; if (trocaSelos) { cupom = ficha.cupom = avisoCupom = ""; } desenharPedido(); } }), `Usar minha cartela completa: ${fmt(cfg.fidelidade.premio)} de desconto`));
   function registrar() {
-    const d = abatimento(), p = Loja.novo({ nome: ficha.nome.trim(), tel: ficha.tel.replace(/\D/g, ""), retirada: entrega !== "entrega", end: entrega === "entrega" ? ficha.end.trim() + (noBairro() ? `, ${local}` : "") : "", ref: entrega === "entrega" ? ficha.ref.trim() : "", tempo: noBairro()?.tempo || cfg.tempo,
+    const d = abatimento(), p = Loja.novo({ nome: ficha.nome.trim(), tel: ficha.tel.replace(/\D/g, ""), retirada: entrega !== "entrega", end: entrega === "entrega" ? ficha.end.trim() + (noBairro() ? `, ${local}` : "") : "", ref: entrega === "entrega" ? ficha.ref.trim() : "", tempo: noBairro()?.tempo || cfg.tempo, origem: origemPedido.fonte,
       itens: itens.map((i) => ({ q: i.q, nome: nomeItem(i), info: infoItem(i), grupo: i.bebida ? "Bebidas" : i.montada ? "Montadas pelo cliente" : "Pizzas", valor: i.q * unit(i) })), carrinho: itens, pizzas: itens.reduce((s, i) => s + (i.bebida ? 0 : i.q), 0),
       desconto: d.valor, motivo: d.motivo, selosUsados: trocaSelos && podeTrocar() ? cfg.fidelidade.selos : 0, textoTaxa: textoTaxa(), total: total(), online: online(), pag: online() ? ficha.pag : `${ficha.pag} na ${entrega === "entrega" ? "entrega" : "retirada"}${ficha.pag === "Dinheiro" && ficha.troco.trim() ? `, troco para R$ ${ficha.troco.trim()}` : ""}`, texto: textoPedido() });
     itens = []; cupom = ficha.cupom = avisoCupom = ""; trocaSelos = false; salvar(); dPedido.close();
