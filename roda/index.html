@@ -14,16 +14,16 @@
 </head>
 <body>
 <a class="pula" href="#cardapio">Ir para o cardápio</a>
+<header class="topo">
+  <a class="marca" href="#inicio" data-cfg="nome">Forno da Vila</a>
+  <nav aria-label="Principal"><a href="#cardapio">Cardápio</a><a href="#meio">Meio a meio</a><a href="#entrega">Entrega</a><a href="#casa">A casa</a><a href="#reserva">Reservar</a></nav>
+  <button class="ver-pedido" type="button" data-abrir-pedido>Pedido (<span data-qtd>0</span>)</button>
+</header>
 <main>
 <section class="pista" id="inicio" aria-label="Pizzas da casa">
  <div class="palco" id="palco">
   <div class="cena" id="cena"><div class="roda" id="roda"></div><div id="pizzas"></div></div>
   <div class="fumaca" aria-hidden="true"><i></i><i></i><i></i></div>
-  <header class="topo">
-    <a class="marca" href="#inicio" data-cfg="nome">Forno da Vila</a>
-    <nav aria-label="Principal"><a href="#cardapio">Cardápio</a><a href="#meio">Meio a meio</a><a href="#entrega">Entrega</a><a href="#casa">A casa</a><a href="#reserva">Reservar</a></nav>
-    <button class="ver-pedido" type="button" data-abrir-pedido>Pedido (<span data-qtd>0</span>)</button>
-  </header>
   <div class="ficha">
     <h1>Pizza no forno a lenha em <span data-cfg="cidade"></span></h1>
     <div id="ficha" aria-live="polite"></div>
