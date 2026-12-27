@@ -38,16 +38,14 @@
     return { n, pz, soltos };
   });
 
-  let atual = -1, pos = 0, P = 0, R = 0, quadro = 0;
+  let atual = -1, pos = 0, P = 0, R = 0, quadro = 0, girando = false;
   const topo = () => pista.offsetTop, porPizza = () => (pista.offsetHeight - palco.offsetHeight) / (N - 1);
   const alvo = () => {
     const v = limita((scrollY - topo()) / porPizza(), 0, N - 1), i = Math.floor(v), f = v - i;
     return i + f * f * f * (f * (f * 6 - 15) + 10); // cada pizza "encaixa" antes de a roda seguir
   };
   function mede() { P = lugares[0].n.offsetWidth; R = P * (parseFloat(getComputedStyle(palco).getPropertyValue("--R").match(/\*\s*([\d.]+)/)?.[1]) || 1.72); pede(); }
-  function pinta() {
-    quadro = 0; const t = alvo(), falta = t - pos;
-    pos = calmo || Math.abs(falta) < .0008 ? t : pos + falta * .16;
+  function desenhaPos() {
     roda.style.transform = `rotate(${-pos * passo}deg)`;
     lugares.forEach((l, i) => {
       let d = i - pos; if (d > N / 2) d -= N; if (d < -N / 2) d += N;
@@ -62,10 +60,32 @@
         o.n.style.transform = `translate(${o.x * dist - m}px,${o.y * dist - m}px) rotate(${o.giro + (1 - v) * 90}deg)`;
       });
     });
-    const a = limita(Math.round(pos), 0, N - 1); if (a !== atual) mostra(a);
+    const a = limita(Math.round(((pos % N) + N) % N), 0, N - 1); if (a !== atual) mostra(a);
+  }
+  function pinta() {
+    quadro = 0; if (girando) return;
+    const t = alvo(), falta = t - pos;
+    pos = calmo || Math.abs(falta) < .0008 ? t : pos + falta * .16;
+    desenhaPos();
     if (pos !== t) pede();
   }
   const pede = () => { if (!quadro) quadro = requestAnimationFrame(pinta); };
+
+  // gira de ponta a ponta sem travar: ao passar da última pizza, a roda completa o giro até a primeira (e vice-versa)
+  function girarAte(destinoIndex, destinoPos) {
+    girando = true;
+    const partida = pos, delta = destinoPos - partida, inicio = performance.now(), dur = calmo ? 1 : 650;
+    const passoAnim = (agora) => {
+      const t = calmo ? 1 : limita((agora - inicio) / dur, 0, 1), suave = t * t * (3 - 2 * t);
+      pos = partida + delta * suave;
+      desenhaPos();
+      if (t < 1) { requestAnimationFrame(passoAnim); return; }
+      girando = false; pos = destinoIndex;
+      scrollTo({ top: topo() + destinoIndex * porPizza(), behavior: "instant" });
+      desenhaPos();
+    };
+    requestAnimationFrame(passoAnim);
+  }
 
   function mostra(i) {
     const antes = atual < 0 ? "" : CARDAPIO[atual].nome, sobe = i > atual ? 1 : -1, p = CARDAPIO[i]; atual = i;
@@ -73,7 +93,7 @@
     const entra = el("span", {}, p.nome), nome = el("h2", { classe: "nome" }, entra);
     ficha.replaceChildren(nome, el("p", {}, p.frase || p.desc), p.ing && el("ul", { classe: "ing", "aria-label": "Ingredientes" }, p.ing.map((x) => el("li", {}, x))) || "",
       el("div", { classe: "linha-preco" }, el("b", {}, fmt(p.preco)), el("button", { classe: "botao", type: "button", onclick: () => abrirPizza(p.id) }, "Montar e pedir")));
-    $("#conta").textContent = `${i + 1} de ${N}`; $("#volta").disabled = i === 0; $("#vai").disabled = i === N - 1;
+    $("#conta").textContent = `${i + 1} de ${N}`;
     if (!antes || calmo) return;
     // o nome antigo sai por trás da máscara enquanto o novo entra
     const sai = el("span", { classe: "sai", "aria-hidden": "true" }, antes), op = { duration: 480, easing: "cubic-bezier(.3,.8,.2,1)" }; nome.append(sai);
@@ -81,10 +101,16 @@
     sai.animate([{ transform: "none" }, { transform: `translateY(${sobe * -110}%)` }], { ...op, fill: "forwards" }).onfinish = () => sai.remove();
   }
   const ir = (i, jeito) => scrollTo({ top: topo() + limita(i, 0, N - 1) * porPizza(), behavior: jeito || (calmo ? "instant" : "smooth") });
-  $("#vai").onclick = () => ir(atual + 1); $("#volta").onclick = () => ir(atual - 1);
+  function virar(delta) {
+    if (girando) return;
+    const i = atual + delta;
+    if (i >= 0 && i <= N - 1) { ir(i); return; }
+    girarAte(delta > 0 ? 0 : N - 1, delta > 0 ? N : -1);
+  }
+  $("#vai").onclick = () => virar(1); $("#volta").onclick = () => virar(-1);
   addEventListener("keydown", (e) => {
     if (document.querySelector("dialog[open]") || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || scrollY > topo() + pista.offsetHeight - innerHeight * .5) return;
-    if (e.key === "ArrowRight") ir(atual + 1); if (e.key === "ArrowLeft") ir(atual - 1);
+    if (e.key === "ArrowRight") virar(1); if (e.key === "ArrowLeft") virar(-1);
   });
 
   // arrastar para os lados gira a roda; para cima e para baixo continua sendo a rolagem normal
