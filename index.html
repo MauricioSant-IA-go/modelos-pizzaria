@@ -26,9 +26,9 @@ footer{padding:28px clamp(18px,4vw,64px);background:#17252e;color:#e9edf0}
 </head>
 <body>
 <header>
-  <h1>Veja o site com o nome da sua pizzaria</h1>
+  <h1>Veja o site com o nome da sua pizzaria ou hamburgueria</h1>
   <form id="f" autocomplete="off">
-    <label>Nome da pizzaria<input id="nome" maxlength="40" placeholder="Ex.: Pizzaria do João"></label>
+    <label>Nome da casa<input id="nome" maxlength="40" placeholder="Ex.: Pizzaria do João"></label>
     <label>Cidade<input id="cidade" maxlength="40" placeholder="Ex.: Santos, SP"></label>
     <label>WhatsApp com DDD, se quiser testar o pedido<input id="zap" inputmode="tel" maxlength="20" placeholder="Ex.: 13 99999 8888"></label>
     <label class="liga"><input id="montador" type="checkbox"> Incluir a área “Monte sua pizza” nos três cardápios</label>
@@ -43,14 +43,17 @@ const MODELOS = [
   ["sabor", "Uma cor para cada sabor", "A pizza rola pela tela e o site inteiro muda de cor. Para marca jovem que vive do delivery e do Instagram."],
   ["bairro", "Forno de casa, meio a meio", "Tijolo, forno a lenha aceso, lousa com a promoção do dia e toalha xadrez. O cliente junta as duas metades, vê o preço e pede. Para pizzaria de família."],
   ["montador", "O cliente é o pizzaiolo", "O cliente escolhe a massa, espalha os ingredientes, inteira ou meio a meio, e vê o preço mudar na hora. Recebe sugestões que combinam, avisos de alérgenos e pode salvar a receita favorita. Serve sozinho, com link próprio, ou dentro de qualquer um dos três cardápios."],
-  ["painel", "Do pedido à nota, cada um na sua tela", "O Caixa cuida dos pedidos, dos pagamentos, das mesas e das reservas. O Pizzaiolo vê os ingredientes de cada pizza. O entregador vê endereço e troco. O dono controla estoque, notas e contas. Já abre com exemplos fictícios. Para testar, abra um cardápio e o sistema lado a lado, no mesmo navegador, e faça um pedido."]
+  ["painel", "Do pedido à nota, cada um na sua tela", "O Caixa cuida dos pedidos, dos pagamentos, das mesas e das reservas. O Pizzaiolo vê os ingredientes de cada pizza. O entregador vê endereço e troco. O dono controla estoque, notas e contas. Já abre com exemplos fictícios. Para testar, abra um cardápio e o sistema lado a lado, no mesmo navegador, e faça um pedido."],
+  ["hamburgueria", "O lanche se monta na rolagem", "O banner mostra um lanche sendo montado ingrediente por ingrediente, em vídeo controlado pela rolagem, com chamas ao fundo. Cardápio de lanches com ponto da carne, carne dupla, adicionais e retirada de ingredientes, entrega por bairro e cupom. Já abre com o nome da sua hamburgueria."],
+  ["hsistema", "Chapa, mesa e caixa em quatro telas", "Garçom lança o pedido da mesa, o Chapeiro vê a fila e marca cada item, o Caixa aceita os pedidos do site e fecha a conta com a gorjeta à parte, e o Gestor vê o dia por canal de origem e a visão fiscal de 2027. O pedido feito no site aparece sozinho."]
 ];
-const GRUPOS = { roda: "Três cardápios digitais", montador: "Monte sua pizza", painel: "Sistema de gestão" };
+const GRUPOS = { roda: "Três cardápios digitais", montador: "Monte sua pizza", painel: "Sistema de gestão", hamburgueria: "Hamburgueria", hsistema: "Sistema da hamburgueria" };
+const EXTERNOS = { hamburgueria: "https://mauriciosant-ia-go.github.io/hamburguerias/brasa-burger/", hsistema: "https://mauriciosant-ia-go.github.io/sistema-hamburguerias/" };
 const $ = (id) => document.getElementById(id);
 const lista = $("lista"), itens = MODELOS.map(([pasta, titulo, texto]) => {
   const a = document.createElement("article");
   a.innerHTML = '<a class="tela" target="_blank"><iframe tabindex="-1" loading="lazy" aria-hidden="true"></iframe></a><div class="info"><div><h3></h3><p></p></div><div class="acoes"><a target="_blank">Abrir o site</a><button type="button">Copiar link</button></div></div>';
-  if (pasta === "painel") { a.querySelector(".acoes a").textContent = "Abrir o sistema"; a.querySelector("iframe").loading = "eager"; } a.querySelector("h3").textContent = titulo; a.querySelector("p").textContent = texto; a.querySelector(".tela").setAttribute("aria-label", "Abrir o modelo " + titulo);
+  if (pasta === "painel" || pasta === "hsistema") { a.querySelector(".acoes a").textContent = "Abrir o sistema"; a.querySelector("iframe").loading = "eager"; } a.querySelector("h3").textContent = titulo; a.querySelector("p").textContent = texto; a.querySelector(".tela").setAttribute("aria-label", "Abrir o modelo " + titulo);
   const item = { pasta, quadro: a.querySelector("iframe"), links: a.querySelectorAll("a"), url: "" }, b = a.querySelector("button");
   b.onclick = async () => { try { await navigator.clipboard.writeText(item.url); b.textContent = "Link copiado"; } catch { prompt("Copie o link:", item.url); } setTimeout(() => { b.textContent = "Copiar link"; }, 2000); };
   if (pasta === "montador" || pasta === "painel") a.className = "extra"; if (GRUPOS[pasta]) { const g = document.createElement("h2"); g.className = "grupo"; g.textContent = GRUPOS[pasta]; a.prepend(g); } lista.append(a); return item;
@@ -60,7 +63,7 @@ function monta(quadros) {
   for (const k of ["nome", "cidade"]) if ($(k).value.trim()) q.set(k, $(k).value.trim());
   let z = $("zap").value.replace(/\D/g, ""); if (z.length === 10 || z.length === 11) z = "55" + z; if (z.length >= 12) q.set("zap", z);
   const comMontador = new URLSearchParams(q); if ($("montador").checked) comMontador.set("montador", "1");
-  itens.forEach((i) => { const p = i.pasta === "montador" || i.pasta === "painel" ? q : comMontador; i.url = new URL(i.pasta + "/index.html" + (p.size ? "?" + p : ""), location.href).href; i.links.forEach((l) => { l.href = i.url; }); if (quadros && i.quadro.src !== i.url) i.quadro.src = i.url; });
+  itens.forEach((i) => { const p = ["montador", "painel", "hamburgueria", "hsistema"].includes(i.pasta) ? q : comMontador; i.url = new URL(EXTERNOS[i.pasta] || i.pasta + "/index.html", location.href); if (p.size) i.url.search = p; i.url = i.url.href; i.links.forEach((l) => { l.href = i.url; }); if (quadros && i.quadro.src !== i.url) i.quadro.src = i.url; });
 }
 let t; $("f").oninput = () => { monta(false); clearTimeout(t); t = setTimeout(() => monta(true), 700); }; $("f").onsubmit = (e) => { e.preventDefault(); monta(true); };
 monta(true);
